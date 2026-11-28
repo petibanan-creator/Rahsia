@@ -26,8 +26,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: |
-          unzip -q XAUUSD_SIGNAL_PRO_Android_Starter.zip -d project
+        run: unzip -q XAUUSD_SIGNAL_PRO_Android_Starter.zip -d project
 
       - name: Build APK
         run: |
