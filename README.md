@@ -1,0 +1,2 @@
+# Rahsia
+xauusd
