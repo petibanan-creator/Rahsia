@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "400202387437",
+    "firebase_url": "https://xauusd-signal-pro-dc7ce-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "xauusd-signal-pro-dc7ce",
+    "storage_bucket": "xauusd-signal-pro-dc7ce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:400202387437:android:20572bb2f064f4c9d1e1e4",
+        "android_client_info": {
+          "package_name": "com.xauusd.signalpro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEdZ9J9zjS5QrjAjzgf_he8zDldUWaLMA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

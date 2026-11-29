@@ -61,8 +61,9 @@ class MainActivity : Activity() {
         root.addView(text("SIGNAL / PENGESAHAN",16f,Color.WHITE,true))
         signal=text("WAITING — tunggu harga masuk zone dan pengesahan candle.",14f,Color.LTGRAY)
         root.addView(signal)
-        root.addView(text("Alamat Bridge VPS (contoh: http://IP-VPS:5000)",12f,Color.LTGRAY))
+        root.addView(text("Sambungan Firebase",12f,Color.LTGRAY))
         endpoint=EditText(this).apply { setSingleLine(true); setText("http://YOUR-VPS-IP:5000/snapshot"); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY) }
+        endpoint.visibility = android.view.View.GONE
         root.addView(endpoint)
         val btn=Button(this).apply { text="SAMBUNG / REFRESH"; setOnClickListener {
         autoRefresh = true
@@ -77,13 +78,23 @@ class MainActivity : Activity() {
     private fun fetchSnapshot() {
         if (loading) return
         loading = true
-        val urlText=endpoint.text.toString().trim()
-        status.text="STATUS: CONNECTING..."
-        thread {
+        val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (user == null) {
+            loading = false
+            showFirebaseLogin()
+            return
+        }
+        status.text = "STATUS: CONNECTING..."
+        com.google.firebase.database.FirebaseDatabase.getInstance(
+            "https://xauusd-signal-pro-dc7ce-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        ).getReference("snapshot").get().addOnSuccessListener { snapshot ->
+            loading = false
+            val body = org.json.JSONObject.wrap(snapshot.value)?.toString() ?: "null"
+            if (!snapshot.exists()) {
+                status.text = "STATUS: MENUNGGU DATA MT5"
+                return@addOnSuccessListener
+            }
             try {
-                val conn=URL(urlText).openConnection() as HttpURLConnection
-                conn.connectTimeout=5000; conn.readTimeout=5000
-                val body=conn.inputStream.bufferedReader().use { it.readText() }
                 val j=JSONObject(body)
                 runOnUiThread {
                     price.text="XAUUSD: "+j.optString("bid","—")+" / "+j.optString("ask","—")
@@ -127,11 +138,50 @@ signal.setTextColor(when(direction) {
     else -> Color.YELLOW
 })
                 }
-                conn.disconnect()
+
             } catch (e:Exception) {
-                runOnUiThread { status.text="STATUS: GAGAL SAMBUNG"; signal.text="Semak IP VPS, port, bridge dan internet." }
+                runOnUiThread { status.text="STATUS: GAGAL SAMBUNG"; signal.text="Semak data Firebase." }
             }
         loading = false
+        }.addOnFailureListener {
+            loading = false
+            status.text = "STATUS: GAGAL SAMBUNG FIREBASE"
 }
+    }
+
+    private fun showFirebaseLogin() {
+        autoRefresh = false
+        val email = EditText(this).apply {
+            hint = "Email"
+            inputType = 33
+        }
+        val password = EditText(this).apply {
+            hint = "Password"
+            inputType = 129
+        }
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32,16,32,16)
+            addView(email)
+            addView(password)
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Login XAUUSD SIGNAL PRO")
+            .setView(form)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Login") { _, _ ->
+                com.google.firebase.auth.FirebaseAuth.getInstance()
+                    .signInWithEmailAndPassword(
+                        email.text.toString().trim(),
+                        password.text.toString()
+                    ).addOnSuccessListener {
+                        autoRefresh = true
+                        handler.removeCallbacks(refreshTask)
+                        handler.post(refreshTask)
+                    }.addOnFailureListener {
+                        status.text = "LOGIN GAGAL"
+                        Toast.makeText(this, "Semak email dan password", Toast.LENGTH_LONG).show()
+                    }
+            }.show()
     }
 }
