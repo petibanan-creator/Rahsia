@@ -96,6 +96,24 @@ class MainActivity : Activity() {
             }
             try {
                 val j=JSONObject(body)
+val age = try {
+    System.currentTimeMillis() -
+    java.time.Instant.parse(j.optString("updated")).toEpochMilli()
+} catch (e: Exception) {
+    Long.MAX_VALUE
+}
+
+if (age > 10000L || age < 0L) {
+    runOnUiThread {
+        status.text = "STATUS: DATA LAPUK"
+        price.text = "XAUUSD: Menunggu data live"
+        zones.text = "Menunggu zone terkini"
+        signal.text = "WAITING - Data tidak terkini"
+        signal.setTextColor(Color.YELLOW)
+    }
+    return@addOnSuccessListener
+}
+
                 runOnUiThread {
                     price.text="XAUUSD: "+j.optString("bid","—")+" / "+j.optString("ask","—")
                     status.text="STATUS: CONNECTED • "+j.optString("symbol","XAUUSD")
