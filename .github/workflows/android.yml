@@ -25,12 +25,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
-        run: unzip -q XAUUSD_SIGNAL_PRO_Android_Starter.zip -d project
-
       - name: Fix JVM Target
         run: |
-          cat >> project/app/build.gradle <<'EOF'
+          cat >> app/build.gradle <<'EOF'
 
           android {
               compileOptions {
@@ -45,11 +42,10 @@ jobs:
 
       - name: Build APK
         run: |
-          cd project
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: XAUUSD-SIGNAL-PRO-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
